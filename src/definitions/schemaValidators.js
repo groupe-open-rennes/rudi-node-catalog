@@ -60,6 +60,12 @@ export const REGEX_EMAIL =
 export const VALID_EMAIL = [REGEX_EMAIL, `'{VALUE}' is not a valid e-mail`]
 
 // -------------------------------------------------------------------------------------------------
+// Phone number
+// -------------------------------------------------------------------------------------------------
+export const REGEX_PHONE = /^(?:\d[\s.-]?){9}\d$/ // Same regex as Strukture micro-service
+export const VALID_PHONE = [REGEX_PHONE, `'{VALUE}' is not a valid phone number`]
+
+// -------------------------------------------------------------------------------------------------
 // API version
 // -------------------------------------------------------------------------------------------------
 export const REGEX_API_VERSION = /^\d+\.\d+(\.\d+)?[a-z]*$/

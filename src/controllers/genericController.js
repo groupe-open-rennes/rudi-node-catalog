@@ -12,7 +12,7 @@ const mod = 'genCtrl'
 import { v4 as UUIDv4 } from 'uuid'
 
 import _ from 'lodash'
-const { pick } = _
+const { omit, pick } = _
 
 // -------------------------------------------------------------------------------------------------
 // Constants
@@ -124,6 +124,10 @@ import {
   API_COLLECTION_TAG,
   API_CONFIDENTIALITY,
   API_METADATA_ID,
+  API_ORGANIZATION_IMAGE,
+  API_ORGANIZATION_URL,
+  API_ORGANIZATION_EMAIL,
+  API_ORGANIZATION_PHONE,
   API_RESTRICTED_ACCESS,
 } from '../db/dbFields.js'
 import Contact from '../definitions/models/Contact.js'
@@ -151,6 +155,13 @@ function checkIsUrlObject(objectType) {
   if (URL_OBJECTS.indexOf(objectType) === -1)
     throw new NotFoundError(objectTypeNotFound(objectType))
 }
+
+const ORGANIZATION_PORTAL_FIELDS = [
+  API_ORGANIZATION_IMAGE,
+  API_ORGANIZATION_URL,
+  API_ORGANIZATION_EMAIL,
+  API_ORGANIZATION_PHONE,
+]
 
 async function newObject(objectType, objectData) {
   const fun = 'newObject'
@@ -191,7 +202,9 @@ async function newObject(objectType, objectData) {
 async function newRudiObject(Model, objectData) {
   const fun = 'newRudiObject'
   try {
-    const dbObject = new Model(objectData)
+    // Les champs (image, url, email, phone) de l'organisation sont ignorés si aucun portail n'est lié
+    const data = (Model == Organization && isPortalConnectionDisabled()) ? omit(objectData, ORGANIZATION_PORTAL_FIELDS) : objectData
+    const dbObject = new Model(data)
 
     // On envoie la demande de création de l'organisation au portail si celui-ci est lié
     if (Model == Organization && !isPortalConnectionDisabled()) {

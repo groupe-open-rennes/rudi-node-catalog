@@ -23,6 +23,10 @@ import {
   API_ORGANIZATION_ID,
   API_ORGANIZATION_NAME,
   API_ORGANIZATION_SUMMARY,
+  API_ORGANIZATION_IMAGE,
+  API_ORGANIZATION_URL,
+  API_ORGANIZATION_EMAIL,
+  API_ORGANIZATION_PHONE,
   API_ORGANIZATION_VALIDATION_STATUS,
   API_REPORT_ID,
   API_STATUS_PROPERTY,
@@ -264,6 +268,18 @@ const ensureOrganizationFromPortalData = async (organizationId, portalOrgData) =
     }
     if (portalOrgData.organization_coordinates) {
       organizationData[API_ORGANIZATION_COORDINATES] = portalOrgData.organization_coordinates
+    }
+    if (portalOrgData.organization_image) {
+      organizationData[API_ORGANIZATION_IMAGE] = portalOrgData.organization_image
+    }
+    if (portalOrgData.organization_url) {
+      organizationData[API_ORGANIZATION_URL] = portalOrgData.organization_url
+    }
+    if (portalOrgData.organization_email) {
+      organizationData[API_ORGANIZATION_EMAIL] = portalOrgData.organization_email
+    }
+    if (portalOrgData.organization_phone) {
+      organizationData[API_ORGANIZATION_PHONE] = portalOrgData.organization_phone
     }
 
     const newOrganization = new Organization(organizationData)
