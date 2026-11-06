@@ -48,7 +48,6 @@ import {
   FIELD_TOKEN,
   getPortalAuthCredentials,
   getPortalAuthHeaders,
-  getPortalAttachmentUrl,
   getPortalMetaUrl,
   getPortalOrganizationUrl,
   getUrlPortalAuthCheck,
@@ -62,7 +61,7 @@ import {
   organizationAttachRequestUrl,
   postPortalMetaUrl,
 } from '../config/confPortal.js'
-import { directPost, httpDelete, httpGet, httpPost, httpPostForm, httpPut } from '../utils/httpReq.js'
+import { directPost, httpDelete, httpGet, httpPost, httpPut } from '../utils/httpReq.js'
 
 import { isUUID } from '../definitions/schemaValidators.js'
 import { StorageStatus } from '../definitions/thesaurus/StorageStatus.js'
@@ -199,35 +198,6 @@ export const createPortalOrganization = async (organization) => {
       await getPortalToken(),
       defaultPortalRequestOptions()
     )
-  } catch (err) {
-    throw RudiError.treatError(mod, fun, err)
-  }
-}
-
-const ORGANIZATION_IMAGE_TYPES = ['image/jpeg', 'image/png']
-const ORGANIZATION_IMAGE_MAX_SIZE = 10 * 1024 * 1024
-
-export const uploadOrganizationImage = async (req, reply) => {
-  const fun = 'uploadOrganizationImage'
-  logT(mod, fun)
-  if (isPortalConnectionDisabled()) throw new BadRequestError(NO_PORTAL_MSG)
-
-  try {
-    const file = await req.file({ limits: { fileSize: ORGANIZATION_IMAGE_MAX_SIZE } })
-    if (!file) throw new BadRequestError('No file received')
-    if (!ORGANIZATION_IMAGE_TYPES.includes(file.mimetype)) throw new BadRequestError(
-      `Image type not accepted: ${file.mimetype} (accepted: ${ORGANIZATION_IMAGE_TYPES.join(', ')})`
-    )
-
-    const content = await file.toBuffer()
-
-    const form = new FormData()
-    form.append('file', new Blob([content], { type: file.mimetype }), file.filename)
-
-    const attachmentId = await httpPostForm(getPortalAttachmentUrl(), form, await getPortalToken(),
-      { reqTimeout: 30000, retries: 0 }
-    )
-    return { attachment_id: attachmentId }
   } catch (err) {
     throw RudiError.treatError(mod, fun, err)
   }
