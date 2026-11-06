@@ -128,6 +128,7 @@ export const getPortalBaseUrl = () => API_PORTAL_URL || NO_PORTAL_MSG
 const API_GET_META_URL = getPortalConf('get_meta_url')
 const API_SEND_META_URL = getPortalConf('put_meta_url')
 // const API_SEND_ORG_URL = getPortalConf('put_org_url')
+const API_PUT_ATTACHMENT_URL = getPortalConf('put_attachment_url')
 const API_GET_ORG_URL = getPortalConf('get_org_url')
 const API_GET_LINKED_PRODUCER_URL = getPortalConf('get_linked_producer_url')
 const API_DETACH_LINKED_PRODUCER_URL = getPortalConf('detach_linked_producer_url')
@@ -146,6 +147,11 @@ export const defaultPortalRequestOptions = () => ({
   retries: PORTAL_MAX_RETRIES,
   delay: PORTAL_INITIAL_DELAY,
 })
+
+export const getPortalAttachmentUrl = () => {
+  if (isPortalConnectionDisabled()) return NO_PORTAL_MSG
+  return pathJoin(API_PORTAL_URL, API_PUT_ATTACHMENT_URL)
+}
 
 export const getPortalOrganizationUrl = (id, additionalParameters) => {
   if (isPortalConnectionDisabled()) return NO_PORTAL_MSG

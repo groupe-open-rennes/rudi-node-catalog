@@ -156,6 +156,7 @@ import {
   sendAllMetadataToPortal,
   sendMetadata,
   updateOrganizationFromPortal,
+  uploadOrganizationImage,
 } from '../controllers/portalController.js'
 import { getSinglePubKey } from '../controllers/publicKeyController.js'
 import {
@@ -988,6 +989,13 @@ export const devRoutes = [
     url: getPrivatePath(URL_SUFFIX_PORTAL, OBJ_ORGANIZATIONS),
     handler: searchOrganizationsInPortal,
     config: { [ROUTE_NAME]: 'get_portal_organizations' },
+  },
+  {
+    description: 'Upload an organization image (returns the attachment UUID)',
+    method: 'POST',
+    url: getPrivatePath(OBJ_ORGANIZATIONS, 'image'),
+    handler: uploadOrganizationImage,
+    config: { [ROUTE_NAME]: 'post_organization_image' },
   },
   {
     description: 'Request to attach organization to provider',

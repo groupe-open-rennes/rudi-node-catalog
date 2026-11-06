@@ -35,7 +35,7 @@ import { makeSearchable } from '../../db/dbActions.js'
 import { RudiError } from '../../utils/errors.js'
 import { GpsCoordinatesSchema } from '../schemas/GpsCoordinates.js'
 import { UuidV4Schema } from '../schemas/Identifiers.js'
-import { VALID_EMAIL, VALID_PHONE, VALID_URI } from '../schemaValidators.js'
+import { VALID_EMAIL, VALID_PHONE, VALID_URI, VALID_UUID } from '../schemaValidators.js'
 
 export const OrganizationStatus = {
   DRAFT: 'DRAFT',
@@ -80,8 +80,8 @@ const OrganizationSchema = new mongoose.Schema(
     /** Updated offical postal address of the organization */
     [API_ORGANIZATION_ADDRESS]: String,
 
-    /** Image of the organization */
-    [API_ORGANIZATION_IMAGE]: String,
+    /** UUID of the organization image */
+    [API_ORGANIZATION_IMAGE]: { type: String, trim: true, match: VALID_UUID },
 
     /** Access URL of the organization */
     [API_ORGANIZATION_URL]: { type: String, trim: true, match: VALID_URI },

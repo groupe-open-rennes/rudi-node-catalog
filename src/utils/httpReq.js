@@ -127,6 +127,20 @@ export const httpPost = async (destUrl, dataToSend, authorizationToken, reqOpts 
   }
 }
 
+export const httpPostForm = async (destUrl, formData, authorizationToken, reqOpts = {}) => {
+  const fun = 'httpPostForm'
+  try {
+    logT(mod, fun)
+    const { headers } = getHeaders(authorizationToken)
+    delete headers['Content-Type']
+    reqOpts.headers = headers
+    const answer = await directPost(destUrl, formData, reqOpts)
+    return answer.data
+  } catch (err) {
+    throw RudiError.treatError(mod, fun, err)
+  }
+}
+
 export const httpPut = async (destUrl, dataToSend, authorizationToken, reqOpts = {}) => {
   const fun = 'httpPut'
   try {
@@ -186,7 +200,7 @@ const axiosWithRetry = async (
       const status = err.response?.status
       const shouldRetry = err.code === 'ECONNABORTED' || (status && status >= 500)
 
-      if (!shouldRetry || attempt === retries) throw err
+      if (!shouldRetry || attempt === Number(retries)) throw err
 
       logI(
         mod,

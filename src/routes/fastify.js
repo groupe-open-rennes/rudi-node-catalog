@@ -50,7 +50,7 @@ import { getUrlMaxLength } from '../utils/protection.js'
 // External dependencies
 // -------------------------------------------------------------------------------------------------
 // Require the fastify framework and instantiate it
-// import fastifyMultipart from '@fastify/multipart'
+import fastifyMultipart from '@fastify/multipart'
 import fastifyCompress from '@fastify/compress'
 import fastify from 'fastify'
 import { createIpsMsg } from '../utils/httpReq.js'
@@ -71,7 +71,7 @@ export const launchRouteListener = async () => {
   const fun = 'launchRouteListener'
   try {
     await catalogApp.register(fastifyCompress, { global: true }, { threshold: 1024 })
-    // await catalogApp.register(fastifyMultipart)
+    await catalogApp.register(fastifyMultipart)
 
     declareRoutes()
     catalogApp.listen({
