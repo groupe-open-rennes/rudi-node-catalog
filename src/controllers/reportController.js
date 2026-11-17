@@ -575,6 +575,12 @@ export const treatOrgnizationsReports = async (dbObject, reportBody) => {
       if (reportBody[API_REPORT_STATUS] === IntegrationStatus.OK)
         await setPublishedFlag(dbObject, dbObject[API_ORGANIZATION_ID])
       break
+    case ReportMethods.PUT:
+      dbObject[API_ORGANIZATION_VALIDATION_STATUS] =
+        reportBody[API_REPORT_STATUS] === IntegrationStatus.OK
+          ? OrganizationStatus.VALIDATED
+          : OrganizationStatus.UPDATE_REFUSED
+      break
     case ReportMethods.ATTACH:
       dbObject[API_ORGANIZATION_ATTACHMENT_STATUS] =
         reportBody[API_REPORT_STATUS] === IntegrationStatus.OK

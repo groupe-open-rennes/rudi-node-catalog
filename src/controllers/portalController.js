@@ -19,6 +19,7 @@ import {
   API_METAINFO_PROPERTY,
   API_ORGANIZATION_ADDRESS,
   API_ORGANIZATION_ATTACHMENT_STATUS,
+  API_ORGANIZATION_CAPTION,
   API_ORGANIZATION_COORDINATES,
   API_ORGANIZATION_ID,
   API_ORGANIZATION_NAME,
@@ -77,6 +78,7 @@ import Organization, {
 import { ObjectTypes } from '../definitions/models/Report.js'
 import {
   BadRequestError,
+  ConflictError,
   ForbiddenError,
   InternalServerError,
   NotAcceptableError,
@@ -88,7 +90,7 @@ import { createErrorReport } from './reportController.js'
 
 const mod = 'portalCtrl'
 
-const { pick } = _
+const { omit, pick } = _
 
 // -------------------------------------------------------------------------------------------------
 // Portal auth header
@@ -198,6 +200,72 @@ export const createPortalOrganization = async (organization) => {
       await getPortalToken(),
       defaultPortalRequestOptions()
     )
+  } catch (err) {
+    throw RudiError.treatError(mod, fun, err)
+  }
+}
+
+const ORGANIZATION_EDITABLE_FIELDS = [
+  API_ORGANIZATION_NAME,
+  API_ORGANIZATION_CAPTION,
+  API_ORGANIZATION_SUMMARY,
+  API_ORGANIZATION_ADDRESS,
+  API_ORGANIZATION_COORDINATES,
+]
+
+export const requestOrganizationUpdate = async (organizationData) => {
+  const fun = 'requestOrganizationUpdate'
+  logT(mod, fun)
+  if (isPortalConnectionDisabled()) return NO_PORTAL_MSG
+
+  try {
+    const organizationId = organizationData?.[API_ORGANIZATION_ID]
+    if (!organizationId) {
+      throw new BadRequestError(`Organization UUID is empty`, mod, fun)
+    } else if (!isUUID(organizationId)) {
+      throw new BadRequestError(`Organization UUID is invalid: ${organizationId}`, mod, fun)
+    }
+    logI(mod, fun, `organizationId: ${organizationId}`)
+
+    const dbOrganization = await getObjectWithRudiId(OBJ_ORGANIZATIONS, organizationId)
+    if (!dbOrganization) {
+      const errMsg = `No organization found locally for id '${organizationId}'`
+      logW(mod, fun, errMsg)
+      throw new NotFoundError(errMsg)
+    }
+
+    const organizationValidationStatus = dbOrganization[API_ORGANIZATION_VALIDATION_STATUS]
+    const organizationAttachmentStatus = dbOrganization[API_ORGANIZATION_ATTACHMENT_STATUS]
+    if (
+      organizationValidationStatus !== OrganizationStatus.VALIDATED &&
+      organizationValidationStatus !== OrganizationStatus.UPDATE_REFUSED
+    ) {
+      const errMsg = `Organization '${organizationId}' cannot be updated in its current state: ${organizationValidationStatus}`
+      logW(mod, fun, errMsg)
+      throw new ConflictError(errMsg, mod, fun)
+    }
+    if (organizationAttachmentStatus !== LinkedProducerStatus.VALIDATED) {
+      const errMsg = `Organization '${organizationId}' is not linked to this node, current state: ${organizationAttachmentStatus}`
+      logW(mod, fun, errMsg)
+      throw new ForbiddenError(errMsg, mod, fun)
+    }
+
+    const portalPayload = omit(organizationData, [
+      API_ORGANIZATION_VALIDATION_STATUS,
+      API_ORGANIZATION_ATTACHMENT_STATUS,
+      'organization_image',
+    ])
+    await httpPut(getPortalOrganizationUrl(organizationId), portalPayload, await getPortalToken(), {
+      ...defaultPortalRequestOptions(),
+      retries: 0,
+    })
+
+    for (const field of ORGANIZATION_EDITABLE_FIELDS) {
+      dbOrganization[field] = organizationData[field]
+    }
+    dbOrganization[API_ORGANIZATION_VALIDATION_STATUS] = OrganizationStatus.UPDATE_IN_PROGRESS
+    await dbOrganization.save()
+    return dbOrganization
   } catch (err) {
     throw RudiError.treatError(mod, fun, err)
   }

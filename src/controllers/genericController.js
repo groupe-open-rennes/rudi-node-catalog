@@ -133,7 +133,11 @@ import {
 import Contact from '../definitions/models/Contact.js'
 import { Media } from '../definitions/models/Media.js'
 import Organization, { OrganizationStatus } from '../definitions/models/Organization.js'
-import { createPortalOrganization, deletePortalMetadata } from './portalController.js'
+import {
+  createPortalOrganization,
+  deletePortalMetadata,
+  requestOrganizationUpdate,
+} from './portalController.js'
 
 // -------------------------------------------------------------------------------------------------
 // Specific object type helper functions
@@ -689,10 +693,8 @@ async function upsertSingleObject(inputObject, objectType, objectStandard, objec
 
   let rudiObject
   try {
-    // Désactive la modification des objets de type Organisation
-    // En attend le workflow de modification d'une organization côté Portail RUDI-5672
     if (!isPortalConnectionDisabled() && OBJ_ORGANIZATIONS === objectType) {
-      throw new NotImplementedError('Update of Organizations is temporarily deactivated')
+      return await requestOrganizationUpdate(inputObject)
     } else {
       if (objectFormat === DEFAULT_OBJECT_FORMAT && objectStandard === DEFAULT_OBJECT_STANDARD) {
         rudiObject = inputObject
