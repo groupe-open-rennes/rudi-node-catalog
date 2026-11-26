@@ -47,6 +47,7 @@ import { logD, logE, logI, logT, logV, logW } from '../utils/logging.js'
 import {
   defaultPortalRequestOptions,
   FIELD_TOKEN,
+  getPortalAttachmentsUrl,
   getPortalAuthCredentials,
   getPortalAuthHeaders,
   getPortalMetaUrl,
@@ -200,6 +201,71 @@ export const createPortalOrganization = async (organization) => {
       await getPortalToken(),
       defaultPortalRequestOptions()
     )
+  } catch (err) {
+    throw RudiError.treatError(mod, fun, err)
+  }
+}
+
+export const PORTAL_ATTACHMENT_TYPES = ['image/jpeg', 'image/png']
+export const PORTAL_ATTACHMENT_MAX_SIZE = 10 * 1024 * 1024
+const PORTAL_ATTACHMENT_DEFAULT_NAME = 'attachment'
+
+const safeDecodeURIComponent = (str) => {
+  try {
+    return decodeURIComponent(str)
+  } catch {
+    return str
+  }
+}
+
+/**
+ * Uploads a file (e.g. an organization image) to the Portal attachments API.
+ * The Portal only accepts an attachment for the user who uploaded it: the same Portal token as
+ * the one used for the organization creation request must be used (cf. getPortalToken).
+ * @returns {{ attachment_id: string }} the UUID of the attachment on the Portal
+ */
+export const uploadPortalAttachment = async (req, reply) => {
+  const fun = 'uploadPortalAttachment'
+  logT(mod, fun)
+  try {
+    if (isPortalConnectionDisabled()) {
+      throw new BadRequestError(NO_PORTAL_MSG, mod, fun)
+    }
+
+    const fileType = `${req.headers['content-type'] ?? ''}`.split(';')[0].trim()
+    if (!PORTAL_ATTACHMENT_TYPES.includes(fileType))
+      throw new BadRequestError(
+        `File type not accepted: ${fileType} (accepted: ${PORTAL_ATTACHMENT_TYPES.join(', ')})`,
+        mod,
+        fun
+      )
+    const fileContent = req.body
+    if (!Buffer.isBuffer(fileContent) || fileContent.length === 0)
+      throw new BadRequestError('Empty file', mod, fun)
+
+    const fileName = safeDecodeURIComponent(
+      req.headers['x-file-name'] ?? PORTAL_ATTACHMENT_DEFAULT_NAME
+    )
+
+    const form = new FormData()
+    form.append('file', new Blob([fileContent], { type: fileType }), fileName)
+
+    const portalToken = await getPortalToken()
+    const answer = await directPost(getPortalAttachmentsUrl(), form, {
+      ...defaultPortalRequestOptions(),
+      headers: { 'User-Agent': USER_AGENT, Authorization: 'Bearer ' + portalToken },
+    })
+
+    const attachmentId =
+      typeof answer?.data === 'string' ? answer.data.replaceAll('"', '').trim() : ''
+    if (!isUUID(attachmentId))
+      throw new InternalServerError(
+        `Unexpected answer from the Portal attachments API: ${beautify(answer?.data)}`,
+        mod,
+        fun
+      )
+    logI(mod, fun, `Attachment uploaded on the Portal: ${attachmentId} (${fileName})`)
+    return { attachment_id: attachmentId }
   } catch (err) {
     throw RudiError.treatError(mod, fun, err)
   }

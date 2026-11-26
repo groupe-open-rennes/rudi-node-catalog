@@ -45,6 +45,10 @@ import {
 } from './routes.js'
 
 import { getUrlMaxLength } from '../utils/protection.js'
+import {
+  PORTAL_ATTACHMENT_MAX_SIZE,
+  PORTAL_ATTACHMENT_TYPES,
+} from '../controllers/portalController.js'
 
 // -------------------------------------------------------------------------------------------------
 // External dependencies
@@ -58,6 +62,13 @@ import { getRestApi, onPrivateRoute } from './routes_secu.js'
 
 // const fastifyLogger = new FFLogger('warn')
 const catalogApp = fastify({ routerOptions: { ignoreTrailingSlash: true } })
+
+// Raw images (e.g. organization image to be forwarded to the Portal) are received as a Buffer
+catalogApp.addContentTypeParser(
+  PORTAL_ATTACHMENT_TYPES,
+  { parseAs: 'buffer', bodyLimit: PORTAL_ATTACHMENT_MAX_SIZE },
+  (req, body, done) => done(null, body)
+)
 
 // -------------------------------------------------------------------------------------------------
 // Constants

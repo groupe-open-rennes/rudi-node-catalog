@@ -152,10 +152,12 @@ import {
   exposedGetPortalToken,
   getPortalMetadata,
   linkedProducerHasTask,
+  PORTAL_ATTACHMENT_MAX_SIZE,
   searchOrganizationsInPortal,
   sendAllMetadataToPortal,
   sendMetadata,
   updateOrganizationFromPortal,
+  uploadPortalAttachment,
 } from '../controllers/portalController.js'
 import { getSinglePubKey } from '../controllers/publicKeyController.js'
 import {
@@ -1009,6 +1011,14 @@ export const devRoutes = [
     url: getPrivatePath(URL_SUFFIX_PORTAL, OBJ_ORGANIZATIONS, `:${PARAM_ID}`, 'has_task'),
     handler: linkedProducerHasTask,
     config: { [ROUTE_NAME]: 'post_portal_has_task_organization' },
+  },
+  {
+    description: 'Upload an attachment (organization image) on the Portal, returns its UUID',
+    method: 'POST',
+    url: getPrivatePath(URL_SUFFIX_PORTAL, 'attachments'),
+    bodyLimit: PORTAL_ATTACHMENT_MAX_SIZE,
+    handler: uploadPortalAttachment,
+    config: { [ROUTE_NAME]: 'post_portal_attachment' },
   },
   // -----------------------------------------------------------------------------------------------
   //  Monitoring/control checks on metadata/data
