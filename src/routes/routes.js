@@ -1012,7 +1012,7 @@ export const devRoutes = [
     method: 'GET',
     url: getPrivatePath(URL_SUFFIX_PORTAL, OBJ_ORGANIZATIONS, `:${PARAM_ID}`, 'attach'),
     handler: attachOrganization,
-    config: { [ROUTE_NAME]: 'post_portal_attach_organization' },
+    config: { [ROUTE_NAME]: 'update_portal_organization' },
   },
   {
     description: 'Request to detach organization to provider',

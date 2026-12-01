@@ -499,7 +499,7 @@ const ensureOrganizationFromPortalData = async (organizationId, portalOrgData) =
       // Organization exists: update statuses
       logI(mod, fun, `Organization exists locally. Updating status for ID: ${organizationId}`)
       localOrganization[API_ORGANIZATION_VALIDATION_STATUS] = OrganizationStatus.VALIDATED
-      localOrganization[API_ORGANIZATION_ATTACHMENT_STATUS] = LinkedProducerStatus.IN_PROGRESS
+      localOrganization[API_ORGANIZATION_ATTACHMENT_STATUS] = LinkedProducerStatus.DRAFT
       await localOrganization.save()
       logI(mod, fun, `Organization status updated: ${organizationId}`)
       return localOrganization
@@ -512,7 +512,7 @@ const ensureOrganizationFromPortalData = async (organizationId, portalOrgData) =
       [API_ORGANIZATION_ID]: organizationId,
       [API_ORGANIZATION_NAME]: portalOrgData.organization_name,
       [API_ORGANIZATION_VALIDATION_STATUS]: OrganizationStatus.VALIDATED,
-      [API_ORGANIZATION_ATTACHMENT_STATUS]: LinkedProducerStatus.IN_PROGRESS,
+      [API_ORGANIZATION_ATTACHMENT_STATUS]: LinkedProducerStatus.DRAFT,
     }
 
     // Add optional fields when present
