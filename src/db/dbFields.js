@@ -13,8 +13,18 @@ export const DB_V = '__v'
 export const DB_CREATED_AT = 'createdAt'
 export const DB_UPDATED_AT = 'updatedAt'
 export const DB_PUBLISHED_AT = 'publishedAt'
+export const DB_PORTAL_MODIFIED_AT = 'portalModifiedAt'
+export const DB_LOGO_PORTAL_MODIFIED_AT = 'logoPortalModifiedAt'
 
-export const FIELDS_TO_SKIP = [DB_ID, DB_V, DB_CREATED_AT, DB_UPDATED_AT, DB_PUBLISHED_AT]
+export const FIELDS_TO_SKIP = [
+  DB_ID,
+  DB_V,
+  DB_CREATED_AT,
+  DB_UPDATED_AT,
+  DB_PUBLISHED_AT,
+  DB_PORTAL_MODIFIED_AT,
+  DB_LOGO_PORTAL_MODIFIED_AT,
+]
 
 // -------------------------------------------------------------------------------------------------
 // ID properties

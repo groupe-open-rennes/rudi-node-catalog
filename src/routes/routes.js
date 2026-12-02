@@ -150,6 +150,7 @@ import {
   detachOrganization,
   exposedCheckPortalToken,
   exposedGetPortalToken,
+  getOrganizationLogoFromPortal,
   getPortalMetadata,
   linkedProducerHasTask,
   PORTAL_ATTACHMENT_MAX_SIZE,
@@ -157,6 +158,7 @@ import {
   sendAllMetadataToPortal,
   sendMetadata,
   updateOrganizationFromPortal,
+  updateOrganizationLogo,
   uploadPortalAttachment,
 } from '../controllers/portalController.js'
 import { getSinglePubKey } from '../controllers/publicKeyController.js'
@@ -983,6 +985,20 @@ export const devRoutes = [
     url: getPrivatePath(URL_SUFFIX_PORTAL, OBJ_ORGANIZATIONS, `:${PARAM_ID}`),
     handler: updateOrganizationFromPortal,
     config: { [ROUTE_NAME]: 'get_portal_organization' },
+  },
+  {
+    description: 'Get the organization logo from the Portal, if it changed since the last sync',
+    method: 'GET',
+    url: getPrivatePath(URL_SUFFIX_PORTAL, OBJ_ORGANIZATIONS, `:${PARAM_ID}`, 'logo'),
+    handler: getOrganizationLogoFromPortal,
+    config: { [ROUTE_NAME]: 'get_portal_organization_logo' },
+  },
+  {
+    description: 'Set the local logo of an organization, synchronized with the Portal',
+    method: 'PUT',
+    url: getPrivatePath(URL_SUFFIX_PORTAL, OBJ_ORGANIZATIONS, `:${PARAM_ID}`, 'logo'),
+    handler: updateOrganizationLogo,
+    config: { [ROUTE_NAME]: 'put_portal_organization_logo' },
   },
   {
     description: 'Search organizations in the Portal',

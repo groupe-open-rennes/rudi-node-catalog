@@ -24,6 +24,8 @@ import {
   API_ORGANIZATION_EMAIL,
   API_ORGANIZATION_PHONE,
   API_ORGANIZATION_VALIDATION_STATUS,
+  DB_LOGO_PORTAL_MODIFIED_AT,
+  DB_PORTAL_MODIFIED_AT,
   DB_PUBLISHED_AT,
   FIELDS_TO_SKIP,
 } from '../../db/dbFields.js'
@@ -114,6 +116,10 @@ const OrganizationSchema = new mongoose.Schema(
 
     /** Time when this organization was succesfully published on RUDI portal */
     [DB_PUBLISHED_AT]: Date,
+
+    [DB_PORTAL_MODIFIED_AT]: String,
+
+    [DB_LOGO_PORTAL_MODIFIED_AT]: String,
   },
   {
     id: false,
