@@ -984,7 +984,7 @@ export const devRoutes = [
     method: 'GET',
     url: getPrivatePath(URL_SUFFIX_PORTAL, OBJ_ORGANIZATIONS, `:${PARAM_ID}`),
     handler: updateOrganizationFromPortal,
-    config: { [ROUTE_NAME]: 'get_portal_organization' },
+    config: { [ROUTE_NAME]: 'update_portal_organization ' },
   },
   {
     description: 'Get the organization logo from the Portal, if it changed since the last sync',
@@ -1012,7 +1012,7 @@ export const devRoutes = [
     method: 'GET',
     url: getPrivatePath(URL_SUFFIX_PORTAL, OBJ_ORGANIZATIONS, `:${PARAM_ID}`, 'attach'),
     handler: attachOrganization,
-    config: { [ROUTE_NAME]: 'update_portal_organization' },
+    config: { [ROUTE_NAME]: 'post_portal_attach_organization' },
   },
   {
     description: 'Request to detach organization to provider',
