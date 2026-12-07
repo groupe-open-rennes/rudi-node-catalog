@@ -157,12 +157,38 @@ export const updateOrganizationFromPortal = async (req, reply) => {
 
 const PORTAL_LOGO_VERSION_HEADER = 'x-rudi-logo-version'
 
-const isOrganizationLogoToSync = (dbOrganization) =>
-  [OrganizationStatus.VALIDATED, OrganizationStatus.UPDATE_REFUSED].includes(
-    dbOrganization[API_ORGANIZATION_VALIDATION_STATUS]
-  ) &&
-  (!dbOrganization[DB_PORTAL_MODIFIED_AT] ||
-    dbOrganization[DB_PORTAL_MODIFIED_AT] !== dbOrganization[DB_LOGO_PORTAL_MODIFIED_AT])
+const LOGO_SYNC_STATUSES = [OrganizationStatus.VALIDATED, OrganizationStatus.UPDATE_REFUSED]
+
+const isOrganizationLogoToSync = (dbOrganization) => {
+  const portalModifiedAt = dbOrganization[DB_PORTAL_MODIFIED_AT]
+  const logoModifiedAt = dbOrganization[DB_LOGO_PORTAL_MODIFIED_AT]
+  return (
+    LOGO_SYNC_STATUSES.includes(dbOrganization[API_ORGANIZATION_VALIDATION_STATUS]) &&
+    !!portalModifiedAt &&
+    (!logoModifiedAt || logoModifiedAt < portalModifiedAt)
+  )
+}
+
+export const getOrganizationIdsWithLogoToSync = async (req, reply) => {
+  const fun = 'getOrganizationIdsWithLogoToSync'
+  logT(mod, fun)
+  try {
+    if (isPortalConnectionDisabled()) return []
+    const organizations = await Organization.find(
+      {
+        [API_ORGANIZATION_VALIDATION_STATUS]: { $in: LOGO_SYNC_STATUSES },
+        [DB_PORTAL_MODIFIED_AT]: { $type: 'string' },
+        $expr: {
+          $lt: [{ $ifNull: [`$${DB_LOGO_PORTAL_MODIFIED_AT}`, ''] }, `$${DB_PORTAL_MODIFIED_AT}`],
+        },
+      },
+      { [API_ORGANIZATION_ID]: 1, _id: 0 }
+    ).lean()
+    return organizations.map((organization) => organization[API_ORGANIZATION_ID])
+  } catch (err) {
+    throw RudiError.treatError(mod, fun, err)
+  }
+}
 
 export const getOrganizationLogoFromPortal = async (req, reply) => {
   const fun = 'getOrganizationLogoFromPortal'

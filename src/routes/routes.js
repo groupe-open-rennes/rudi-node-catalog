@@ -150,6 +150,7 @@ import {
   detachOrganization,
   exposedCheckPortalToken,
   exposedGetPortalToken,
+  getOrganizationIdsWithLogoToSync,
   getOrganizationLogoFromPortal,
   getPortalMetadata,
   linkedProducerHasTask,
@@ -985,6 +986,14 @@ export const devRoutes = [
     url: getPrivatePath(URL_SUFFIX_PORTAL, OBJ_ORGANIZATIONS, `:${PARAM_ID}`),
     handler: updateOrganizationFromPortal,
     config: { [ROUTE_NAME]: 'update_portal_organization ' },
+  },
+  {
+    description:
+      'Get the UUIDs of the organizations whose logo should be synchronized with the Portal',
+    method: 'GET',
+    url: getPrivatePath(URL_SUFFIX_PORTAL, OBJ_ORGANIZATIONS, 'logos'),
+    handler: getOrganizationIdsWithLogoToSync,
+    config: { [ROUTE_NAME]: 'get_portal_organizations_logos_to_sync' },
   },
   {
     description: 'Get the organization logo from the Portal, if it changed since the last sync',

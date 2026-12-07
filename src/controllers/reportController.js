@@ -58,7 +58,6 @@ import {
   API_REPORT_SUBMISSION_DATE,
   API_REPORT_TREATMENT_DATE,
   API_REPORT_VERSION,
-  DB_LOGO_PORTAL_MODIFIED_AT,
   DB_PUBLISHED_AT,
   DB_UPDATED_AT,
   LOCAL_REPORT_ERROR,
@@ -584,7 +583,6 @@ const refreshOrganizationBeforeReport = async (dbObject) => {
     dbOrganization =
       (await getObjectWithRudiId(OBJ_ORGANIZATIONS, dbObject[API_ORGANIZATION_ID])) ?? dbObject
   }
-  dbOrganization[DB_LOGO_PORTAL_MODIFIED_AT] = undefined
   return dbOrganization
 }
 
