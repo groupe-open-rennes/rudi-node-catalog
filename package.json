@@ -1,6 +1,6 @@
 {
   "name": "rudi-node-catalog",
-  "version": "2.9.0",
+  "version": "2.9.1",
   "private": false,
   "description": "API for RUDI producer node",
   "main": "./run-rudinode-catalog.js",
